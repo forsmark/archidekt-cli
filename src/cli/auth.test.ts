@@ -21,6 +21,20 @@ describe("auth status", () => {
     expect(parsed.source).toBe("none");
     expect(parsed.reachable).toBe(false);
   });
+
+  it("exits 2 when a token is present but not reachable", async () => {
+    let out = "";
+    const store: TokenStore = { get: async () => "badtoken", set: async () => {}, clear: async () => {} };
+    const fetchFn = vi.fn(async () => ({ status: 401, text: async () => JSON.stringify({ detail: "no" }) }) as Response);
+    process.exitCode = 0;
+    const p = makeProgram({ stdout: (s) => (out += s), store, fetchFn });
+    await p.parseAsync(["node", "archidekt", "auth", "status"]);
+    const parsed = JSON.parse(out);
+    expect(parsed.reachable).toBe(false);
+    expect(parsed.source).toBe("keychain");
+    expect(process.exitCode).toBe(2);
+    process.exitCode = 0;
+  });
 });
 
 describe("auth login", () => {

@@ -47,7 +47,7 @@ export function registerAuth(program: Command, deps: AuthDeps = {}): void {
           { source: resolved.source, token_masked: resolved.token ? maskToken(resolved.token) : null, user: info, reachable },
           { mode, writer: stdout },
         );
-        if (resolved.source === "none") process.exitCode = exitCodeFor("AUTH_MISSING");
+        if (!reachable) process.exitCode = exitCodeFor("AUTH_MISSING");
       } catch (err) {
         writeError(err, { mode, writer: stderr });
         process.exitCode = err instanceof ArchidektError ? exitCodeFor(err.code) : 1;

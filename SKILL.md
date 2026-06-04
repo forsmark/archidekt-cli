@@ -34,9 +34,13 @@ Read commands (deck get/search, card search/get, public `user info <name>`) work
 | Get a card | `archidekt cards get <id>` |
 | List collection | `archidekt collection list --page-size 50` |
 | Add to collection | `archidekt collection add --file cards.json` (`--schema` for shape) |
+| Update collection quantities | `archidekt collection update --file cards.json` |
 | Remove from collection | `archidekt collection remove --file cards.json` |
 | List folders | `archidekt folders list` |
+| Get a folder | `archidekt folders get <id>` |
 | Create a folder | `archidekt folders create --file folder.json` |
+| Update a folder | `archidekt folders update <id> --file folder.json` |
+| Delete a folder | `archidekt folders delete <id>` |
 | Current user | `archidekt user info` |
 | Named user | `archidekt user info <username>` |
 | Get a body template | `archidekt <resource> <create|update|add|remove> --schema` (no API call) |

@@ -11,7 +11,15 @@ export default [
     },
     plugins: { "@typescript-eslint": tsPlugin },
     rules: {
-      ...tsPlugin.configs["flat/recommended"].rules,
+      ...Object.assign({}, ...tsPlugin.configs["flat/recommended"].map((c) => c.rules ?? {})),
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+    },
+  },
+  {
+    files: ["**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "off",
+      "@typescript-eslint/no-unused-vars": "off",
     },
   },
   {
