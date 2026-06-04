@@ -6,7 +6,7 @@ export const card = z
   .object({
     id: z.number(),
     uid: z.string().optional(),
-    displayName: z.string().optional(),
+    displayName: z.string().nullable().optional(),
     collectorNumber: z.string().optional(),
     rarity: z.string().optional(),
     edition: z.object({}).passthrough().optional(),
