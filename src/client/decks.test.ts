@@ -33,3 +33,34 @@ describe("decks.search", () => {
     });
   });
 });
+
+import { decks as decksW } from "./decks.js";
+
+describe("decks.create", () => {
+  it("POSTs the body to /decks/", async () => {
+    const calls: any[] = [];
+    const http = { request: async (req: any) => (calls.push(req), { id: 42, name: "New" }) } as any;
+    const r = await decksW.create(http, { name: "New", deckFormat: 3, private: false });
+    expect(r.id).toBe(42);
+    expect(calls[0]).toMatchObject({ method: "POST", path: "/decks/", body: { name: "New", deckFormat: 3, private: false } });
+  });
+});
+
+describe("decks.update", () => {
+  it("PATCHes /decks/{id}/", async () => {
+    const calls: any[] = [];
+    const http = { request: async (req: any) => (calls.push(req), { id: 42, name: "Renamed" }) } as any;
+    await decksW.update(http, "42", { name: "Renamed" });
+    expect(calls[0]).toMatchObject({ method: "PATCH", path: "/decks/42/", body: { name: "Renamed" } });
+  });
+});
+
+describe("decks.remove", () => {
+  it("DELETEs /decks/{id}/ and returns a confirmation", async () => {
+    const calls: any[] = [];
+    const http = { request: async (req: any) => (calls.push(req), null) } as any;
+    const r = await decksW.remove(http, "42");
+    expect(r).toEqual({ deleted: "42" });
+    expect(calls[0]).toMatchObject({ method: "DELETE", path: "/decks/42/" });
+  });
+});

@@ -1,5 +1,5 @@
 import type { HttpClient } from "./http.js";
-import { deck, deckSearchResponse } from "../schemas/deck.js";
+import { deck, deckBody, deckSearchResponse } from "../schemas/deck.js";
 import { parse } from "./_parse.js";
 
 export interface DeckSearchArgs {
@@ -35,5 +35,22 @@ export const decks = {
       },
     });
     return parse(deckSearchResponse, data);
+  },
+
+  async create(http: HttpClient, body: unknown) {
+    const parsed = deckBody.parse(body);
+    const data = await http.request({ method: "POST", path: "/decks/", body: parsed });
+    return parse(deck, data);
+  },
+
+  async update(http: HttpClient, id: string, body: unknown) {
+    const parsed = deckBody.partial().parse(body);
+    const data = await http.request({ method: "PATCH", path: `/decks/${id}/`, body: parsed });
+    return parse(deck, data);
+  },
+
+  async remove(http: HttpClient, id: string) {
+    await http.request({ method: "DELETE", path: `/decks/${id}/` });
+    return { deleted: id };
   },
 };

@@ -1,6 +1,8 @@
 import { Command } from "commander";
 import { decks } from "../client/decks.js";
 import { runWithHttp, type CliDeps } from "./_utils.js";
+import { readBody, emitSchema, requireFile, requirePositional } from "./_body.js";
+import { deckBodyExample } from "../schemas/deck.js";
 
 export function registerDecks(program: Command, deps: CliDeps = {}): void {
   const cmd = program.command("decks").description("Archidekt decks");
@@ -34,5 +36,38 @@ export function registerDecks(program: Command, deps: CliDeps = {}): void {
           pageSize: Number(opts.pageSize),
         }),
       ),
+    );
+
+  cmd
+    .command("create")
+    .option("--file <path>", "JSON body file, or `-` for stdin")
+    .option("--schema", "print a minimal JSON body and exit")
+    .action(async (opts) => {
+      if (opts.schema) return emitSchema(deckBodyExample, deps);
+      if (!requireFile(opts, deps)) return;
+      const body = await readBody(opts.file);
+      await runWithHttp({ program, tag: "decks.create", deps, requireAuth: true }, (http) =>
+        decks.create(http, body),
+      );
+    });
+
+  cmd
+    .command("update [id]")
+    .option("--file <path>", "JSON body file, or `-` for stdin")
+    .option("--schema", "print a minimal JSON body and exit")
+    .action(async (id, opts) => {
+      if (opts.schema) return emitSchema(deckBodyExample, deps);
+      if (!id) return requirePositional("id", deps);
+      if (!requireFile(opts, deps)) return;
+      const body = await readBody(opts.file);
+      await runWithHttp({ program, tag: "decks.update", deps, requireAuth: true }, (http) =>
+        decks.update(http, id, body),
+      );
+    });
+
+  cmd
+    .command("delete <id>")
+    .action((id) =>
+      runWithHttp({ program, tag: "decks.delete", deps, requireAuth: true }, (http) => decks.remove(http, id)),
     );
 }
